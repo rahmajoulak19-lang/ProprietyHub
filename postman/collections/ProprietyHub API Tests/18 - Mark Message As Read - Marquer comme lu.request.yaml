@@ -1,0 +1,8 @@
+$kind: http-request
+url: http://localhost:5000/api/messages/6b16a6d6a8a17d742ff99473/read
+method: PUT
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_1293}}"
+order: 16000

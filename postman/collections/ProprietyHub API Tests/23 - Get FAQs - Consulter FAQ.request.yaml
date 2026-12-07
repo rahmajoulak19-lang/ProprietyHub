@@ -1,0 +1,4 @@
+$kind: http-request
+url: "\thttp://localhost:5000/api/faqs"
+method: GET
+order: 20000

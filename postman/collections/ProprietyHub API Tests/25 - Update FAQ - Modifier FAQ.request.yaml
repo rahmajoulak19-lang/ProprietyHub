@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:5000/api/faqs/6b16eb83abbaf86d432f356e
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"question\": \"Comment publier une annonce sur ProprietyHub ?\",\r
+
+    \  \"answer\": \"Connectez-vous à votre compte, cliquez sur Ajouter une annonce, remplissez les informations et validez.\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_1293}}"
+order: 22000

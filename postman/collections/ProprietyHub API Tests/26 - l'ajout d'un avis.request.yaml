@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:5000/api/reviews
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"property\": \"6b0c5c5b337a388e553b7ac8\",\r
+
+    \    \"rating\": 5,\r
+
+    \    \"comment\": \"Très belle propriété, je recommande !\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_1293}}"
+order: 23000

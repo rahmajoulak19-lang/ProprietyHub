@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:5000/api/properties/6b0c100624101b31b3598623
+method: GET
+order: 5000

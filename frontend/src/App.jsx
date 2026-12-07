@@ -11,6 +11,7 @@ import Profile from "./pages/Profile";
 import ChangePassword from "./pages/ChangePassword";
 import AdminDashboard from "./pages/AdminDashboard";
 import Messages from "./pages/Messages";
+import FAQ from "./pages/FAQ";
 function App() {
     return (
         <BrowserRouter>
@@ -27,6 +28,7 @@ function App() {
                 <Route path="/change-password" element={<ChangePassword />} />
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/messages" element={<Messages />} />
+                <Route path="/faq" element={<FAQ />} />
             </Routes>
         </BrowserRouter>
     );

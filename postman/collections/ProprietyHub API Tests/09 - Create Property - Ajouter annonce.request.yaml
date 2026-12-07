@@ -1,0 +1,29 @@
+$kind: http-request
+url: http://localhost:5000/api/properties
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"title\": \"Appartement moderne à Sousse\",\r
+
+    \  \"description\": \"Bel appartement avec une vue agréable.\",\r
+
+    \  \"city\": \"Sousse\",\r
+
+    \  \"type\": \"Appartement\",\r
+
+    \  \"price\": 180000,\r
+
+    \  \"rooms\": 3,\r
+
+    \  \"area\": 120,\r
+
+    \  \"image\": \"\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0aq6}}"
+order: 7000

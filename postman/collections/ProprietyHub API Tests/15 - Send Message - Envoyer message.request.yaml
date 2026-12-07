@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:5000/api/messages
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"propertyId\": \"6b0c17de3050c1349ac0ce5d\",\r
+
+    \  \"subject\": \"Demande de renseignements\",\r
+
+    \  \"content\": \"Bonjour, je suis intéressée par votre annonce. Est-elle toujours disponible ?\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0aq6}}"
+order: 13000

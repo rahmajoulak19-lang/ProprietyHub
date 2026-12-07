@@ -270,10 +270,7 @@ function Home() {
                     </a>
                 </div>
 
-                <div className="hero-bottom">
-                    <span>Votre projet immobilier commence ici.</span>
-                    <span>01 / 04</span>
-                </div>
+               
             </section>
 
             {/* Recherche */}
@@ -421,21 +418,24 @@ function Home() {
             </section>
 
             {/* Footer */}
-            <footer id="contact">
-                <a href="#" className="logo footer-logo">
-                    <span className="logo-icon">P</span>
-                    <span>
-                        Propriety<span className="logo-highlight">Hub</span>
-                    </span>
-                </a>
+<footer id="contact">
+    <a href="#" className="logo footer-logo">
+        <span className="logo-icon">P</span>
+        <span>
+            Propriety<span className="logo-highlight">Hub</span>
+        </span>
+    </a>
 
-                <p>© 2026 ProprietyHub. Tous droits réservés.</p>
+    <p>© 2026 ProprietyHub. Tous droits réservés.</p>
 
-                <a href="mailto:contact@proprietyhub.com">
-                    Nous contacter
-                </a>
-            </footer>
+    <div className="footer-links">
+        <Link to="/faq">Questions fréquentes</Link>
 
+        <a href="mailto:contact@proprietyhub.com">
+            Nous contacter
+        </a>
+    </div>
+</footer>
         </div>
     );
 }

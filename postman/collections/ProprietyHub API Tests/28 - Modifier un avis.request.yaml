@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:5000/api/reviews/6b16fd708b06137e6d5374cf
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"rating\": 4,\r
+
+    \    \"comment\": \"Très belle propriété, avec quelques petits défauts.\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_1293}}"
+order: 25000

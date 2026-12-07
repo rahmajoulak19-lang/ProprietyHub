@@ -1,0 +1,29 @@
+$kind: http-request
+url: http://localhost:5000/api/properties/6b16a2f4a8a17d742ff99470
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"title\": \"Appartement rénové à Sousse\",\r
+
+    \  \"description\": \"Appartement moderne entièrement rénové.\",\r
+
+    \  \"city\": \"Sousse\",\r
+
+    \  \"type\": \"Appartement\",\r
+
+    \  \"price\":200000,\r
+
+    \  \"rooms\": 3,\r
+
+    \  \"area\": 120,\r
+
+    \  \"image\": \"\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0aq6}}"
+order: 8000

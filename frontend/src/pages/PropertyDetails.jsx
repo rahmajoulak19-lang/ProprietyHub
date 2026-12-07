@@ -19,6 +19,40 @@ function PropertyDetails() {
     const [success, setSuccess] = useState("");
     const [contactError, setContactError] = useState("");
 
+    const [reviews, setReviews] = useState([]);
+    const [reviewsLoading, setReviewsLoading] = useState(true);
+    const [reviewsError, setReviewsError] = useState("");
+    const [rating, setRating] = useState(5);
+    const [comment, setComment] = useState("");
+    const [reviewLoading, setReviewLoading] = useState(false);
+    const [reviewError, setReviewError] = useState("");
+    const [reviewSuccess, setReviewSuccess] = useState("");
+    const [editingReviewId, setEditingReviewId] = useState(null);
+
+    let currentUser = null;
+
+    try {
+        currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    } catch {
+        currentUser = null;
+    }
+
+    const currentUserId = currentUser?._id || currentUser?.id;
+
+    const fetchReviews = async () => {
+        setReviewsLoading(true);
+        setReviewsError("");
+
+        try {
+            const response = await api.get(`/reviews/property/${id}`);
+            setReviews(response.data);
+        } catch (err) {
+            setReviewsError("Impossible de charger les avis.");
+        } finally {
+            setReviewsLoading(false);
+        }
+    };
+
     useEffect(() => {
         const fetchProperty = async () => {
             try {
@@ -32,6 +66,7 @@ function PropertyDetails() {
         };
 
         fetchProperty();
+        fetchReviews();
     }, [id]);
 
     const handleSendMessage = async (e) => {
@@ -64,6 +99,92 @@ function PropertyDetails() {
         } finally {
             setSending(false);
         }
+    };
+
+    const handleReviewSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!localStorage.getItem("token")) {
+            navigate("/login");
+            return;
+        }
+
+        setReviewLoading(true);
+        setReviewError("");
+        setReviewSuccess("");
+
+        try {
+            if (editingReviewId) {
+                await api.put(`/reviews/${editingReviewId}`, {
+                    rating,
+                    comment
+                });
+
+                setReviewSuccess("Votre avis a été modifié avec succès !");
+            } else {
+                await api.post("/reviews", {
+                    property: id,
+                    rating,
+                    comment
+                });
+
+                setReviewSuccess("Votre avis a été ajouté avec succès !");
+            }
+
+            setRating(5);
+            setComment("");
+            setEditingReviewId(null);
+
+            await fetchReviews();
+        } catch (err) {
+            if (err.response?.status === 401) {
+                setReviewError("Connectez-vous pour publier un avis.");
+            } else {
+                setReviewError(
+                    err.response?.data?.message ||
+                    "Une erreur est survenue lors de l'enregistrement."
+                );
+            }
+        } finally {
+            setReviewLoading(false);
+        }
+    };
+
+    const handleEditReview = (review) => {
+        setEditingReviewId(review._id);
+        setRating(review.rating);
+        setComment(review.comment);
+        setReviewError("");
+        setReviewSuccess("");
+
+        document.getElementById("review-form")?.scrollIntoView({
+            behavior: "smooth"
+        });
+    };
+
+    const handleDeleteReview = async (reviewId) => {
+        if (!window.confirm("Voulez-vous vraiment supprimer cet avis ?")) {
+            return;
+        }
+
+        try {
+            await api.delete(`/reviews/${reviewId}`);
+            setReviewSuccess("Votre avis a été supprimé avec succès !");
+            await fetchReviews();
+        } catch (err) {
+            setReviewError(
+                err.response?.data?.message ||
+                "Impossible de supprimer cet avis."
+            );
+        }
+    };
+
+    const cancelEdit = () => {
+        setEditingReviewId(null);
+        setRating(5);
+        setComment("");
+        setReviewError("");
+        setReviewSuccess("");
     };
 
     if (loading) {
@@ -101,7 +222,6 @@ function PropertyDetails() {
                         </span>
 
                         <h2>{property.title}</h2>
-
                         <p>📍 {property.city}, Tunisie</p>
                     </div>
                 </div>
@@ -117,7 +237,7 @@ function PropertyDetails() {
 
                     <div className="property-details-content">
                         <h2>
-                            {property.price.toLocaleString("fr-FR")} DT
+                            {Number(property.price).toLocaleString("fr-FR")} DT
                         </h2>
 
                         <p>
@@ -136,14 +256,8 @@ function PropertyDetails() {
                         <p>{property.description}</p>
 
                         <h3>Propriétaire</h3>
-
-                        <p>
-                            {property.owner?.name || "Nom non disponible"}
-                        </p>
-
-                        <p>
-                            {property.owner?.email || "Email non disponible"}
-                        </p>
+                        <p>{property.owner?.name || "Nom non disponible"}</p>
+                        <p>{property.owner?.email || "Email non disponible"}</p>
 
                         <button
                             className="login-btn contact-owner-btn"
@@ -205,6 +319,150 @@ function PropertyDetails() {
                         )}
                     </div>
                 </div>
+
+                <section className="reviews-section">
+                    <div className="reviews-heading">
+                        <span className="section-label">AVIS DES UTILISATEURS</span>
+                        <h2>⭐ Avis et évaluations</h2>
+                        <p>Découvrez les expériences des utilisateurs sur ce bien.</p>
+                    </div>
+
+                    <form
+                        id="review-form"
+                        className="review-form"
+                        onSubmit={handleReviewSubmit}
+                    >
+                        <h3>
+                            {editingReviewId ? "Modifier mon avis" : "Donner votre avis"}
+                        </h3>
+
+                        <label>Votre note</label>
+
+                        <div className="rating-input">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                                <button
+                                    key={star}
+                                    type="button"
+                                    className={star <= rating ? "star active" : "star"}
+                                    onClick={() => setRating(star)}
+                                >
+                                    ★
+                                </button>
+                            ))}
+                        </div>
+
+                        <label htmlFor="review-comment">Votre commentaire</label>
+
+                        <textarea
+                            id="review-comment"
+                            value={comment}
+                            onChange={(e) => setComment(e.target.value)}
+                            placeholder="Partagez votre expérience..."
+                            rows="4"
+                            required
+                        />
+
+                        {reviewError && (
+                            <p className="message-error">{reviewError}</p>
+                        )}
+
+                        {reviewSuccess && (
+                            <p className="contact-success">{reviewSuccess}</p>
+                        )}
+
+                        <div className="review-form-actions">
+                            <button
+                                type="submit"
+                                className="mark-read-btn"
+                                disabled={reviewLoading}
+                            >
+                                {reviewLoading
+                                    ? "Enregistrement..."
+                                    : editingReviewId
+                                        ? "Enregistrer les modifications"
+                                        : "Publier mon avis"}
+                            </button>
+
+                            {editingReviewId && (
+                                <button
+                                    type="button"
+                                    className="cancel-review-btn"
+                                    onClick={cancelEdit}
+                                >
+                                    Annuler
+                                </button>
+                            )}
+                        </div>
+                    </form>
+
+                    <div className="reviews-list">
+                        <h3>Les avis ({reviews.length})</h3>
+
+                        {reviewsLoading && <p>Chargement des avis...</p>}
+
+                        {reviewsError && (
+                            <p className="message-error">{reviewsError}</p>
+                        )}
+
+                        {!reviewsLoading && !reviewsError && reviews.length === 0 && (
+                            <p className="empty-message">
+                                Aucun avis pour le moment. Soyez le premier à donner votre avis !
+                            </p>
+                        )}
+
+                        {!reviewsLoading && reviews.map((review) => {
+                            const reviewUserId =
+                                typeof review.user === "object"
+                                    ? review.user?._id
+                                    : review.user;
+
+                            const isOwner =
+                                currentUserId &&
+                                reviewUserId?.toString() === currentUserId.toString();
+
+                            return (
+                                <div className="review-card" key={review._id}>
+                                    <div className="review-card-header">
+                                        <div>
+                                            <h4>
+                                                👤 {review.user?.name || "Utilisateur"}
+                                            </h4>
+
+                                            <div className="review-stars">
+                                                {"★".repeat(review.rating)}
+                                                {"☆".repeat(5 - review.rating)}
+                                            </div>
+                                        </div>
+
+                                        <span className="review-date">
+                                            {new Date(review.createdAt).toLocaleDateString("fr-FR")}
+                                        </span>
+                                    </div>
+
+                                    <p className="review-comment">{review.comment}</p>
+
+                                    {isOwner && (
+                                        <div className="review-actions">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleEditReview(review)}
+                                            >
+                                                 Modifier
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDeleteReview(review._id)}
+                                            >
+                                                 Supprimer
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </section>
             </section>
         </div>
     );

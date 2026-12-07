@@ -1,0 +1,8 @@
+$kind: http-request
+url: http://localhost:5000/api/favorites
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0aq6}}"
+order: 11000

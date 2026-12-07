@@ -128,7 +128,7 @@ Créer un fichier `.env` dans le dossier backend et configurer les variables sui
 
 ```env
 PORT=5000
-MONGO_URI=l'adresse de connexion à ta base de données MongoDB
+MONGO_URI=l'adresse de connexion à la base de données MongoDB
 JWT_SECRET=une clé secrète personnelle utilisée pour sécuriser les tokens JWT
 ```
 
